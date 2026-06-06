@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNDETECTABLE BIOS — Client Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: rgb(93, 0, 255);
+  --primary-glow: rgba(93, 0, 255, 0.6);
+  --primary-dim: rgba(93, 0, 255, 0.12);
+  --primary-border: rgba(93, 0, 255, 0.35);
+  --accent: rgb(180, 100, 255);
+  --bg: #050508;
+  --bg2: #0a0a12;
+  --card: rgba(12, 12, 25, 0.92);
+  --text: #e8e0ff;
+  --text-dim: #8878aa;
+  --success: #00ff88;
+  --danger: #ff3366;
+  --warn: #ffaa00;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: 'Rajdhani', sans-serif; min-height: 100vh; }
+canvas#bg { position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:0.4; }
+.app { position: relative; z-index: 10; }
+
+/* NAV */
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 28px;
+  background: rgba(5,5,8,0.9);
+  border-bottom: 1px solid var(--primary-border);
+  backdrop-filter: blur(20px);
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-logo { font-family:'Orbitron',monospace; font-size:14px; font-weight:900; letter-spacing:3px; color:var(--accent); text-shadow:0 0 16px var(--primary-glow); }
+.nav-user { display:flex; align-items:center; gap:16px; }
+.nav-tag { font-family:'Share Tech Mono',monospace; font-size:12px; color:var(--text-dim); }
+.nav-tag span { color: var(--accent); }
+.btn-sm {
+  padding: 6px 16px;
+  background: transparent;
+  border: 1px solid var(--primary-border);
+  border-radius: 6px;
+  color: var(--text-dim);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.btn-sm:hover { border-color: var(--danger); color: var(--danger); }
+
+/* MAIN */
+main { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
+
+.section-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-title::after { content:''; flex:1; height:1px; background:var(--primary-border); }
+
+/* KEY ACTIVATION */
+.activate-card {
+  background: var(--card);
+  border: 1px solid var(--primary-border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+}
+.activate-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--primary),transparent); }
+.activate-row { display:flex; gap:12px; flex-wrap:wrap; }
+.form-input {
+  flex: 1;
+  min-width: 200px;
+  background: rgba(0,0,0,0.5);
+  border: 1px solid var(--primary-border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  outline: none;
+  transition: all 0.3s;
+}
+.form-input:focus { border-color: var(--primary); box-shadow:0 0 16px rgba(93,0,255,0.2); }
+.form-input::placeholder { color: rgba(136,120,170,0.35); }
+.btn-activate {
+  padding: 12px 28px;
+  background: linear-gradient(135deg, var(--primary), #7c3aff);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-family: 'Orbitron', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 20px rgba(93,0,255,0.35);
+  white-space: nowrap;
+}
+.btn-activate:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(93,0,255,0.5); }
+
+/* DASHBOARD GRID */
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+@media(max-width:600px) { .info-grid { grid-template-columns: 1fr; } .activate-row { flex-direction:column; } }
+
+.info-card {
+  background: var(--card);
+  border: 1px solid var(--primary-border);
+  border-radius: 10px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+.info-card:hover { border-color: var(--primary); }
+.info-card::before { content:''; position:absolute; top:0;left:0;right:0; height:1px; background:linear-gradient(90deg,transparent,var(--primary),transparent); opacity:0.5; }
+.info-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.info-value {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  color: var(--text);
+  word-break: break-all;
+}
+.info-value.good { color: var(--success); }
+.info-value.warn { color: var(--warn); }
+.info-value.danger { color: var(--danger); }
+.info-value.accent { color: var(--accent); }
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 1px;
+}
+.badge-active { background: rgba(0,255,136,0.12); border:1px solid rgba(0,255,136,0.3); color:var(--success); }
+.badge-expired { background: rgba(255,51,102,0.1); border:1px solid rgba(255,51,102,0.3); color:var(--danger); }
+
+/* PROVIDER BANNER */
+.provider-banner {
+  background: linear-gradient(135deg, rgba(93,0,255,0.15), rgba(180,100,255,0.08));
+  border: 1px solid var(--primary-border);
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.provider-name-label { font-family:'Share Tech Mono',monospace; font-size:10px; letter-spacing:2px; color:var(--text-dim); margin-bottom:4px; }
+.provider-name-val { font-family:'Orbitron',monospace; font-size:22px; font-weight:900; color:var(--accent); text-shadow:0 0 20px var(--primary-glow); letter-spacing:2px; }
+.status-dot { width:10px; height:10px; border-radius:50%; background:var(--success); box-shadow:0 0 12px var(--success); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* UPDATE CARDS */
+.update-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:28px; }
+@media(max-width:600px){.update-grid{grid-template-columns:1fr;}}
+.update-card {
+  background: var(--card);
+  border: 1px solid var(--primary-border);
+  border-radius: 10px;
+  padding: 20px;
+}
+.update-card h3 { font-family:'Orbitron',monospace; font-size:11px; letter-spacing:2px; color:var(--accent); margin-bottom:14px; }
+.btn-update {
+  width:100%;
+  padding: 11px;
+  background: transparent;
+  border: 1px solid var(--primary-border);
+  border-radius: 7px;
+  color: var(--accent);
+  font-family: 'Orbitron', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-top: 10px;
+}
+.btn-update:hover { background:var(--primary-dim); border-color:var(--primary); }
+.btn-update:disabled { opacity:0.4; cursor:not-allowed; }
+
+/* COUNTDOWN */
+.countdown { font-family:'Share Tech Mono',monospace; font-size:22px; color:var(--warn); text-align:center; padding:12px 0; letter-spacing:3px; }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--card);
+  border: 1px solid var(--primary-border);
+  border-radius: 10px;
+  padding: 14px 20px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  max-width: 300px;
+  z-index: 999;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { border-color: rgba(0,255,136,0.4); color: var(--success); }
+.toast.error { border-color: rgba(255,51,102,0.4); color: var(--danger); }
+
+.loading { opacity: 0.4; pointer-events: none; }
+.msg { margin-top:10px; padding:8px 12px; border-radius:6px; font-size:12px; font-family:'Share Tech Mono',monospace; display:none; }
+.msg.error { background:rgba(255,51,102,0.1); border:1px solid rgba(255,51,102,0.3); color:var(--danger); }
+.msg.success { background:rgba(0,255,136,0.08); border:1px solid rgba(0,255,136,0.25); color:var(--success); }
+.msg.show { display:block; }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="app">
+<nav>
+  <div class="nav-logo">UNDETECTABLE BIOS</div>
+  <div class="nav-user">
+    <div class="nav-tag">USER: <span id="nav-username">—</span></div>
+    <button class="btn-sm" onclick="doLogout()">LOGOUT</button>
+  </div>
+</nav>
+
+<main id="main-content" class="loading">
+
+  <!-- Provider Banner -->
+  <div class="provider-banner">
+    <div>
+      <div class="provider-name-label">// authorized provider</div>
+      <div class="provider-name-val" id="provider-name">LOADING...</div>
+    </div>
+    <div class="status-dot" id="status-dot"></div>
+  </div>
+
+  <!-- Key Activation (shown if no key) -->
+  <div id="activate-section">
+    <div class="section-title">// activate license</div>
+    <div class="activate-card">
+      <div class="activate-row">
+        <input id="key-input" class="form-input" type="text" placeholder="XXXX-XXXX-XXXX-XXXX">
+        <button class="btn-activate" onclick="activateKey()">ACTIVATE KEY</button>
+      </div>
+      <div id="activate-msg" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- Dashboard Info (shown after activation) -->
+  <div id="dashboard-section" style="display:none">
+    <div class="section-title">// license status</div>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-label">// active key</div>
+        <div class="info-value accent" id="d-key">—</div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">// status</div>
+        <div class="info-value" id="d-status">—</div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">// registered SID</div>
+        <div class="info-value" id="d-sid" style="font-size:11px">—</div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">// expiry</div>
+        <div class="info-value warn" id="d-expiry">—</div>
+      </div>
+    </div>
+
+    <div class="section-title">// hardware management</div>
+    <div class="update-grid">
+      <div class="update-card">
+        <h3>UPDATE SID</h3>
+        <div class="info-label">// SID cooldown</div>
+        <div class="countdown" id="sid-countdown">AVAILABLE</div>
+        <input id="new-sid" class="form-input" type="text" placeholder="S-1-5-21-XXXXXXXXXX..." style="margin-top:10px;">
+        <button class="btn-update" id="btn-sid" onclick="updateSID()">UPDATE SID</button>
+        <div id="sid-msg" class="msg"></div>
+      </div>
+      <div class="update-card">
+        <h3>CURRENT IP</h3>
+        <div class="info-label">// registered IP</div>
+        <div class="info-value accent" id="d-ip">—</div>
+        <br>
+        <div class="info-label">// your current IP</div>
+        <div class="info-value" id="my-ip">detecting...</div>
+        <button class="btn-update" onclick="updateIP()">UPDATE IP</button>
+        <div id="ip-msg" class="msg"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Canvas bg
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let W, H, pts = [];
+function resize() { W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+for (let i = 0; i < 50; i++) pts.push({ x:Math.random()*2000, y:Math.random()*1200, vx:(Math.random()-.5)*.25, vy:(Math.random()-.5)*.25, r:Math.random()+.5 });
+(function draw() {
+  ctx.clearRect(0,0,W,H);
+  pts.forEach(p => {
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+    if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle='rgba(93,0,255,0.3)'; ctx.fill();
+  });
+  requestAnimationFrame(draw);
+})();
+
+const API = '/api';
+let userData = null;
+let keyData = null;
+let sidTimer = null;
+
+// Auth check
+function init() {
+  const tok = localStorage.getItem('ub_token');
+  const usr = localStorage.getItem('ub_user');
+  if (!tok || !usr) { location.href='/'; return; }
+  try { userData = JSON.parse(usr); } catch(e) { location.href='/'; return; }
+  if (userData.role !== 'client') { location.href='/'; return; }
+  document.getElementById('nav-username').textContent = userData.username;
+  loadDashboard();
+}
+
+async function loadDashboard() {
+  try {
+    const r = await fetch(`${API}/client/dashboard`, {
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('ub_token')}` }
+    });
+    if (r.status === 401) { doLogout(); return; }
+    const d = await r.json();
+    document.getElementById('main-content').classList.remove('loading');
+
+    if (!d.key) {
+      // No key — show activation
+      document.getElementById('provider-name').textContent = 'ELECTRON';
+      document.getElementById('activate-section').style.display = 'block';
+      document.getElementById('dashboard-section').style.display = 'none';
+    } else {
+      keyData = d.key;
+      showDashboard(d);
+    }
+    // Get current IP
+    fetch('https://api.ipify.org?format=json').then(r=>r.json()).then(d=>document.getElementById('my-ip').textContent=d.ip).catch(()=>{});
+  } catch(e) {
+    document.getElementById('main-content').classList.remove('loading');
+    showToast('Failed to load dashboard', 'error');
+  }
+}
+
+function showDashboard(d) {
+  const k = d.key;
+  document.getElementById('provider-name').textContent = d.provider || 'ELECTRON';
+  document.getElementById('activate-section').style.display = 'none';
+  document.getElementById('dashboard-section').style.display = 'block';
+
+  // mask key
+  const masked = k.key_value.slice(0,4) + '-****-****-' + k.key_value.slice(-4);
+  document.getElementById('d-key').textContent = masked;
+  document.getElementById('d-sid').textContent = k.hwid || 'Not registered';
+  document.getElementById('d-ip').textContent = k.ip || 'Not set';
+
+  const now = Date.now();
+  const exp = k.expires_at ? new Date(k.expires_at).getTime() : null;
+  if (k.banned) {
+    document.getElementById('d-status').innerHTML = '<span class="badge badge-expired">BANNED</span>';
+    document.getElementById('status-dot').style.background = 'var(--danger)';
+    document.getElementById('status-dot').style.boxShadow = '0 0 12px var(--danger)';
+  } else if (exp && exp < now) {
+    document.getElementById('d-status').innerHTML = '<span class="badge badge-expired">EXPIRED</span>';
+  } else {
+    document.getElementById('d-status').innerHTML = '<span class="badge badge-active">ACTIVE</span>';
+  }
+  document.getElementById('d-expiry').textContent = k.expires_at ? new Date(k.expires_at).toLocaleDateString() : 'Lifetime';
+
+  // SID cooldown
+  startSIDCountdown(k.hwid_last_update);
+}
+
+function startSIDCountdown(lastUpdate) {
+  if (sidTimer) clearInterval(sidTimer);
+  const el = document.getElementById('sid-countdown');
+  const btn = document.getElementById('btn-sid');
+  if (!lastUpdate) { el.textContent = 'AVAILABLE'; btn.disabled = false; return; }
+  const next = new Date(lastUpdate).getTime() + 24*60*60*1000;
+  function tick() {
+    const rem = next - Date.now();
+    if (rem <= 0) { el.textContent = 'AVAILABLE'; btn.disabled = false; if(sidTimer)clearInterval(sidTimer); return; }
+    btn.disabled = true;
+    const h = Math.floor(rem/3600000);
+    const m = Math.floor((rem%3600000)/60000);
+    const s = Math.floor((rem%60000)/1000);
+    el.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+  tick();
+  sidTimer = setInterval(tick, 1000);
+}
+
+async function activateKey() {
+  const key = document.getElementById('key-input').value.trim();
+  if (!key) { showMsg('activate-msg','Enter a key','error'); return; }
+  try {
+    const r = await fetch(`${API}/client/activate`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${localStorage.getItem('ub_token')}`},
+      body: JSON.stringify({key})
+    });
+    const d = await r.json();
+    if (!r.ok) { showMsg('activate-msg', d.error||'Activation failed','error'); return; }
+    showMsg('activate-msg','Key activated!','success');
+    setTimeout(loadDashboard, 1000);
+  } catch(e) { showMsg('activate-msg','Connection error','error'); }
+}
+
+async function updateSID() {
+  const sid = document.getElementById('new-sid').value.trim();
+  if (!sid) { showMsg('sid-msg','Enter SID','error'); return; }
+  try {
+    const r = await fetch(`${API}/client/update-hwid`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${localStorage.getItem('ub_token')}`},
+      body: JSON.stringify({hwid:sid})
+    });
+    const d = await r.json();
+    if (!r.ok) { showMsg('sid-msg', d.error||'Update failed','error'); return; }
+    showMsg('sid-msg','SID updated!','success');
+    setTimeout(loadDashboard, 800);
+  } catch(e) { showMsg('sid-msg','Connection error','error'); }
+}
+
+async function updateIP() {
+  try {
+    const ipR = await fetch('https://api.ipify.org?format=json');
+    const ipD = await ipR.json();
+    const r = await fetch(`${API}/client/update-ip`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${localStorage.getItem('ub_token')}`},
+      body: JSON.stringify({ip: ipD.ip})
+    });
+    const d = await r.json();
+    if (!r.ok) { showMsg('ip-msg', d.error||'Update failed','error'); return; }
+    showMsg('ip-msg','IP updated!','success');
+    setTimeout(loadDashboard, 800);
+  } catch(e) { showMsg('ip-msg','Connection error','error'); }
+}
+
+function showMsg(id, text, type) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = `msg ${type} show`;
+}
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(()=>t.className='toast',3000);
+}
+
+function doLogout() {
+  localStorage.removeItem('ub_token');
+  localStorage.removeItem('ub_user');
+  location.href = '/';
+}
+
+init();
+</script>
+</body>
+</html>

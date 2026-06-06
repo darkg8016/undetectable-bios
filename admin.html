@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNDETECTABLE BIOS — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: rgb(93, 0, 255);
+  --primary-glow: rgba(93, 0, 255, 0.6);
+  --primary-dim: rgba(93, 0, 255, 0.12);
+  --primary-border: rgba(93, 0, 255, 0.35);
+  --accent: rgb(180, 100, 255);
+  --bg: #050508;
+  --card: rgba(12, 12, 25, 0.92);
+  --text: #e8e0ff;
+  --text-dim: #8878aa;
+  --success: #00ff88;
+  --danger: #ff3366;
+  --warn: #ffaa00;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;}
+nav{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:rgba(5,5,8,0.95);border-bottom:1px solid var(--primary-border);position:sticky;top:0;z-index:100;}
+.nav-logo{font-family:'Orbitron',monospace;font-size:13px;font-weight:900;letter-spacing:3px;color:var(--accent);text-shadow:0 0 16px var(--primary-glow);}
+.nav-badge{padding:4px 12px;background:rgba(93,0,255,0.2);border:1px solid var(--primary-border);border-radius:4px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent);}
+.btn-sm{padding:6px 14px;background:transparent;border:1px solid var(--primary-border);border-radius:5px;color:var(--text-dim);font-family:'Share Tech Mono',monospace;font-size:10px;cursor:pointer;transition:all .3s;letter-spacing:1px;}
+.btn-sm:hover{border-color:var(--danger);color:var(--danger);}
+main{max-width:1100px;margin:0 auto;padding:28px 20px;}
+
+/* TABS */
+.page-tabs{display:flex;gap:4px;margin-bottom:28px;background:rgba(0,0,0,.4);border-radius:8px;padding:5px;}
+.ptab{padding:10px 20px;font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:2px;border-radius:6px;cursor:pointer;transition:all .3s;color:var(--text-dim);border:none;background:transparent;}
+.ptab.active{background:var(--primary-dim);color:var(--accent);border:1px solid var(--primary-border);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--primary-border);border-radius:12px;padding:24px;margin-bottom:20px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--primary),transparent);}
+.card-title{font-family:'Orbitron',monospace;font-size:12px;letter-spacing:3px;color:var(--accent);margin-bottom:18px;}
+
+/* FORMS */
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px;}
+.form-group label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text-dim);display:block;margin-bottom:6px;}
+.form-input{width:100%;background:rgba(0,0,0,.5);border:1px solid var(--primary-border);border-radius:7px;padding:10px 14px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:12px;outline:none;transition:all .3s;}
+.form-input:focus{border-color:var(--primary);box-shadow:0 0 14px rgba(93,0,255,.2);}
+.form-input::placeholder{color:rgba(136,120,170,.35);}
+select.form-input{cursor:pointer;}
+select.form-input option{background:#0a0a18;}
+.btn-primary{padding:11px 24px;background:linear-gradient(135deg,var(--primary),#7c3aff);border:none;border-radius:7px;color:#fff;font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .3s;box-shadow:0 4px 18px rgba(93,0,255,.35);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(93,0,255,.5);}
+.btn-danger{padding:7px 14px;background:transparent;border:1px solid rgba(255,51,102,.4);border-radius:5px;color:var(--danger);font-family:'Share Tech Mono',monospace;font-size:11px;cursor:pointer;transition:all .3s;}
+.btn-danger:hover{background:rgba(255,51,102,.12);}
+.btn-warn{padding:7px 14px;background:transparent;border:1px solid rgba(255,170,0,.4);border-radius:5px;color:var(--warn);font-family:'Share Tech Mono',monospace;font-size:11px;cursor:pointer;transition:all .3s;}
+.btn-warn:hover{background:rgba(255,170,0,.1);}
+.btn-success{padding:7px 14px;background:transparent;border:1px solid rgba(0,255,136,.4);border-radius:5px;color:var(--success);font-family:'Share Tech Mono',monospace;font-size:11px;cursor:pointer;transition:all .3s;}
+.btn-success:hover{background:rgba(0,255,136,.08);}
+
+/* GENERATED KEY */
+.gen-result{margin-top:14px;padding:14px;background:rgba(0,0,0,.5);border:1px solid rgba(93,0,255,.5);border-radius:8px;font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--accent);letter-spacing:2px;word-break:break-all;display:none;cursor:pointer;}
+.gen-result.show{display:block;}
+.copy-hint{font-size:10px;color:var(--text-dim);margin-top:6px;}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text-dim);padding:10px 12px;text-align:left;border-bottom:1px solid var(--primary-border);}
+td{font-family:'Share Tech Mono',monospace;font-size:11px;padding:10px 12px;border-bottom:1px solid rgba(93,0,255,.1);vertical-align:middle;}
+tr:hover td{background:rgba(93,0,255,.04);}
+.badge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:10px;letter-spacing:1px;}
+.badge-active{background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.25);color:var(--success);}
+.badge-banned{background:rgba(255,51,102,.1);border:1px solid rgba(255,51,102,.25);color:var(--danger);}
+.badge-expired{background:rgba(255,170,0,.1);border:1px solid rgba(255,170,0,.25);color:var(--warn);}
+.badge-admin{background:rgba(93,0,255,.2);border:1px solid var(--primary-border);color:var(--accent);}
+.badge-reseller{background:rgba(0,136,255,.1);border:1px solid rgba(0,136,255,.25);color:#0af;}
+.badge-client{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--text-dim);}
+
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:28px;}
+.stat-card{background:var(--card);border:1px solid var(--primary-border);border-radius:10px;padding:18px;text-align:center;}
+.stat-val{font-family:'Orbitron',monospace;font-size:28px;font-weight:900;color:var(--accent);text-shadow:0 0 16px var(--primary-glow);}
+.stat-label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text-dim);margin-top:6px;}
+
+.msg{margin-top:10px;padding:8px 12px;border-radius:6px;font-size:12px;font-family:'Share Tech Mono',monospace;display:none;}
+.msg.error{background:rgba(255,51,102,.1);border:1px solid rgba(255,51,102,.3);color:var(--danger);}
+.msg.success{background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.25);color:var(--success);}
+.msg.show{display:block;}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid var(--primary-border);border-radius:10px;padding:14px 20px;font-family:'Share Tech Mono',monospace;font-size:13px;max-width:320px;z-index:999;transform:translateY(100px);opacity:0;transition:all .4s cubic-bezier(.34,1.56,.64,1);}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-color:rgba(0,255,136,.4);color:var(--success);}
+.toast.error{border-color:rgba(255,51,102,.4);color:var(--danger);}
+@media(max-width:600px){.form-row{grid-template-columns:1fr;}.stats-row{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo">UNDETECTABLE BIOS</div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="nav-badge">ADMIN</div>
+    <span id="nav-user" style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text-dim);"></span>
+    <button class="btn-sm" onclick="doLogout()">LOGOUT</button>
+  </div>
+</nav>
+
+<main>
+  <!-- Stats -->
+  <div class="stats-row" id="stats-row">
+    <div class="stat-card"><div class="stat-val" id="s-keys">—</div><div class="stat-label">// total keys</div></div>
+    <div class="stat-card"><div class="stat-val" id="s-active">—</div><div class="stat-label">// active</div></div>
+    <div class="stat-card"><div class="stat-val" id="s-resellers">—</div><div class="stat-label">// resellers</div></div>
+    <div class="stat-card"><div class="stat-val" id="s-users">—</div><div class="stat-label">// users</div></div>
+  </div>
+
+  <div class="page-tabs">
+    <button class="ptab active" onclick="switchTab('keys')">KEYS</button>
+    <button class="ptab" onclick="switchTab('resellers')">RESELLERS</button>
+    <button class="ptab" onclick="switchTab('users')">USERS</button>
+  </div>
+
+  <!-- KEYS TAB -->
+  <div id="tab-keys" class="tab-content active">
+    <div class="card">
+      <div class="card-title">// generate client key</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>// duration type</label>
+          <select id="k-type" class="form-input">
+            <option value="lifetime">Lifetime</option>
+            <option value="days">Fixed Days</option>
+          </select>
+        </div>
+        <div class="form-group" id="k-days-wrap" style="display:none">
+          <label>// days</label>
+          <input id="k-days" class="form-input" type="number" placeholder="30" min="1">
+        </div>
+        <div class="form-group">
+          <label>// quantity</label>
+          <input id="k-qty" class="form-input" type="number" placeholder="1" min="1" max="50" value="1">
+        </div>
+      </div>
+      <button class="btn-primary" onclick="genKeys()">GENERATE KEY(S)</button>
+      <div id="gen-result" class="gen-result"></div>
+      <div class="copy-hint" id="copy-hint" style="display:none">Click key to copy</div>
+      <div id="gen-msg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">// all keys</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>KEY</th><th>STATUS</th><th>PROVIDER</th><th>USER</th><th>HWID</th><th>EXPIRES</th><th>ACTIONS</th></tr></thead>
+          <tbody id="keys-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESELLERS TAB -->
+  <div id="tab-resellers" class="tab-content">
+    <div class="card">
+      <div class="card-title">// create reseller account</div>
+      <div class="form-row">
+        <div class="form-group"><label>// username</label><input id="r-user" class="form-input" type="text" placeholder="reseller_username"></div>
+        <div class="form-group"><label>// email</label><input id="r-email" class="form-input" type="email" placeholder="reseller@email.com"></div>
+        <div class="form-group"><label>// password</label><input id="r-pass" class="form-input" type="password" placeholder="••••••••"></div>
+        <div class="form-group"><label>// provider name (brand)</label><input id="r-provider" class="form-input" type="text" placeholder="SIGMA PREMIUM"></div>
+        <div class="form-group"><label>// key quota (-1 = unlimited)</label><input id="r-quota" class="form-input" type="number" placeholder="-1" value="-1"></div>
+      </div>
+      <button class="btn-primary" onclick="createReseller()">CREATE RESELLER</button>
+      <div id="reseller-msg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">// reseller accounts</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>USERNAME</th><th>PROVIDER NAME</th><th>QUOTA</th><th>KEYS CREATED</th><th>ACTIONS</th></tr></thead>
+          <tbody id="resellers-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- USERS TAB -->
+  <div id="tab-users" class="tab-content">
+    <div class="card">
+      <div class="card-title">// all users</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>USERNAME</th><th>EMAIL</th><th>ROLE</th><th>CREATED</th><th>ACTIONS</th></tr></thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '/api';
+let token = '';
+
+function init() {
+  token = localStorage.getItem('ub_token');
+  const usr = localStorage.getItem('ub_user');
+  if (!token || !usr) { location.href='/'; return; }
+  try { const u = JSON.parse(usr); if(u.role!=='admin'){location.href='/';return;} document.getElementById('nav-user').textContent=u.username; } catch(e){location.href='/';return;}
+  document.getElementById('k-type').addEventListener('change',()=>{
+    document.getElementById('k-days-wrap').style.display = document.getElementById('k-type').value==='days'?'block':'none';
+  });
+  loadAll();
+}
+
+function switchTab(t) {
+  document.querySelectorAll('.ptab').forEach((el,i)=>el.classList.toggle('active',['keys','resellers','users'][i]===t));
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.getElementById(`tab-${t}`).classList.add('active');
+}
+
+async function apiFetch(url, opts={}) {
+  return fetch(url, { ...opts, headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${token}`, ...(opts.headers||{}) } });
+}
+
+async function loadAll() {
+  await Promise.all([loadKeys(), loadResellers(), loadUsers(), loadStats()]);
+}
+
+async function loadStats() {
+  const r = await apiFetch(`${API}/admin/stats`);
+  if (!r.ok) return;
+  const d = await r.json();
+  document.getElementById('s-keys').textContent = d.total_keys||0;
+  document.getElementById('s-active').textContent = d.active_keys||0;
+  document.getElementById('s-resellers').textContent = d.resellers||0;
+  document.getElementById('s-users').textContent = d.users||0;
+}
+
+async function loadKeys() {
+  const r = await apiFetch(`${API}/admin/keys`);
+  if (!r.ok) return;
+  const d = await r.json();
+  const tb = document.getElementById('keys-tbody');
+  if (!d.keys||!d.keys.length){tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--text-dim);padding:20px">No keys found</td></tr>';return;}
+  tb.innerHTML = d.keys.map(k=>`
+    <tr>
+      <td><code style="font-size:10px">${k.key_value}</code></td>
+      <td><span class="badge ${k.banned?'badge-banned':isExpired(k)?'badge-expired':'badge-active'}">${k.banned?'BANNED':isExpired(k)?'EXPIRED':'ACTIVE'}</span></td>
+      <td style="color:var(--accent);font-size:11px">${k.provider_name||'ELECTRON'}</td>
+      <td style="color:var(--text-dim)">${k.username||'—'}</td>
+      <td style="font-size:10px;color:var(--text-dim);max-width:140px;overflow:hidden;text-overflow:ellipsis">${k.hwid||'—'}</td>
+      <td style="color:var(--warn)">${k.expires_at?new Date(k.expires_at).toLocaleDateString():'Lifetime'}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn-${k.banned?'success':'warn'}" onclick="toggleBan(${k.id},${k.banned})">${k.banned?'UNBAN':'BAN'}</button>
+        <button class="btn-danger" onclick="delKey(${k.id})">DEL</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function loadResellers() {
+  const r = await apiFetch(`${API}/admin/resellers`);
+  if (!r.ok) return;
+  const d = await r.json();
+  const tb = document.getElementById('resellers-tbody');
+  if (!d.resellers||!d.resellers.length){tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px">No resellers found</td></tr>';return;}
+  tb.innerHTML = d.resellers.map(rs=>`
+    <tr>
+      <td style="color:var(--accent)">${rs.username}</td>
+      <td style="font-family:'Orbitron',monospace;font-size:12px">${rs.provider_name||'—'}</td>
+      <td style="color:var(--warn)">${rs.key_quota===-1?'Unlimited':rs.key_quota}</td>
+      <td>${rs.keys_created||0}</td>
+      <td style="display:flex;gap:6px">
+        <button class="btn-warn" onclick="editQuota(${rs.id}, '${rs.provider_name||''}')">EDIT</button>
+        <button class="btn-danger" onclick="delUser(${rs.id})">DEL</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function loadUsers() {
+  const r = await apiFetch(`${API}/admin/users`);
+  if (!r.ok) return;
+  const d = await r.json();
+  const tb = document.getElementById('users-tbody');
+  if (!d.users||!d.users.length){tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px">No users</td></tr>';return;}
+  tb.innerHTML = d.users.map(u=>`
+    <tr>
+      <td style="color:var(--text)">${u.username}</td>
+      <td style="color:var(--text-dim);font-size:11px">${u.email}</td>
+      <td><span class="badge badge-${u.role}">${u.role.toUpperCase()}</span></td>
+      <td style="color:var(--text-dim);font-size:11px">${new Date(u.created_at).toLocaleDateString()}</td>
+      <td>${u.role!=='admin'?`<button class="btn-danger" onclick="delUser(${u.id})">DEL</button>`:''}</td>
+    </tr>`).join('');
+}
+
+async function genKeys() {
+  const type = document.getElementById('k-type').value;
+  const days = parseInt(document.getElementById('k-days').value)||30;
+  const qty = parseInt(document.getElementById('k-qty').value)||1;
+  const body = { duration_type:type, days: type==='days'?days:null, quantity:qty };
+  const r = await apiFetch(`${API}/admin/generate-key`, {method:'POST',body:JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok){showMsg('gen-msg',d.error||'Failed','error');return;}
+  const el = document.getElementById('gen-result');
+  el.innerHTML = d.keys.map(k=>`<div onclick="copyText('${k}')" style="margin:4px 0;cursor:pointer">${k}</div>`).join('');
+  el.classList.add('show');
+  document.getElementById('copy-hint').style.display='block';
+  showToast(`${d.keys.length} key(s) generated`,'success');
+  loadKeys(); loadStats();
+}
+
+async function toggleBan(id, banned) {
+  const r = await apiFetch(`${API}/admin/key/${id}/ban`,{method:'POST',body:JSON.stringify({banned:!banned})});
+  if (r.ok){showToast(!banned?'Key banned':'Key unbanned'); loadKeys(); loadStats();}
+}
+
+async function delKey(id) {
+  if(!confirm('Delete this key?'))return;
+  const r = await apiFetch(`${API}/admin/key/${id}`,{method:'DELETE'});
+  if(r.ok){showToast('Key deleted'); loadKeys(); loadStats();}
+}
+
+async function createReseller() {
+  const u=document.getElementById('r-user').value.trim();
+  const e=document.getElementById('r-email').value.trim();
+  const p=document.getElementById('r-pass').value;
+  const prov=document.getElementById('r-provider').value.trim();
+  const quota=parseInt(document.getElementById('r-quota').value)||(-1);
+  if(!u||!e||!p||!prov){showMsg('reseller-msg','All fields required','error');return;}
+  const r=await apiFetch(`${API}/admin/create-reseller`,{method:'POST',body:JSON.stringify({username:u,email:e,password:p,provider_name:prov,key_quota:quota})});
+  const d=await r.json();
+  if(!r.ok){showMsg('reseller-msg',d.error||'Failed','error');return;}
+  showMsg('reseller-msg','Reseller created!','success');
+  loadResellers(); loadStats();
+}
+
+async function editQuota(id, currentProvider) {
+  const provider = prompt('Provider name:', currentProvider);
+  if(provider===null)return;
+  const quota = prompt('Key quota (-1 = unlimited):', '-1');
+  if(quota===null)return;
+  const r=await apiFetch(`${API}/admin/reseller/${id}`,{method:'PATCH',body:JSON.stringify({provider_name:provider,key_quota:parseInt(quota)})});
+  if(r.ok){showToast('Reseller updated'); loadResellers();}
+}
+
+async function delUser(id) {
+  if(!confirm('Delete this user and all their data?'))return;
+  const r=await apiFetch(`${API}/admin/user/${id}`,{method:'DELETE'});
+  if(r.ok){showToast('User deleted'); loadAll();}
+}
+
+function isExpired(k){return k.expires_at && new Date(k.expires_at)<new Date();}
+function copyText(t){navigator.clipboard.writeText(t);showToast('Copied!');}
+function showMsg(id,text,type){const el=document.getElementById(id);el.textContent=text;el.className=`msg ${type} show`;}
+function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>t.className='toast',3000);}
+function doLogout(){localStorage.removeItem('ub_token');localStorage.removeItem('ub_user');location.href='/';}
+init();
+</script>
+</body>
+</html>
